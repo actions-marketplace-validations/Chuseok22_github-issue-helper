@@ -1,9 +1,23 @@
+import { getOctokit } from '@actions/github';
 import { createBranchIfNeeded } from '../src/branch';
+
+// OctokitClient 타입 참조용 (실제 인스턴스 생성 없이 타입만 사용)
+type OctokitClient = ReturnType<typeof getOctokit>;
+
+type MockOctokit = {
+  rest: {
+    repos: { get: jest.Mock };
+    git: {
+      getRef: jest.Mock;
+      createRef: jest.Mock;
+    };
+  };
+};
 
 const makeOctokit = (overrides?: {
   repos?: { get?: jest.Mock };
   git?: { getRef?: jest.Mock; createRef?: jest.Mock };
-}) => ({
+}): MockOctokit => ({
   rest: {
     repos: {
       get: overrides?.repos?.get ?? jest.fn().mockResolvedValue({ data: { default_branch: 'main' } }),
@@ -19,7 +33,7 @@ describe('createBranchIfNeeded', () => {
   it('createBranch가 false면 아무것도 하지 않는다', async () => {
     const octokit = makeOctokit();
     await createBranchIfNeeded({
-      octokit: octokit as any,
+      octokit: octokit as unknown as OctokitClient,
       owner: 'owner',
       repo: 'repo',
       branchName: 'test-branch',
@@ -34,7 +48,7 @@ describe('createBranchIfNeeded', () => {
   it('createBranch가 true면 기본 브랜치 SHA로 브랜치를 생성한다', async () => {
     const octokit = makeOctokit();
     await createBranchIfNeeded({
-      octokit: octokit as any,
+      octokit: octokit as unknown as OctokitClient,
       owner: 'owner',
       repo: 'repo',
       branchName: '20260519_#1_test',
@@ -58,7 +72,7 @@ describe('createBranchIfNeeded', () => {
   it('baseBranch가 명시된 경우 repos.get을 호출하지 않는다', async () => {
     const octokit = makeOctokit();
     await createBranchIfNeeded({
-      octokit: octokit as any,
+      octokit: octokit as unknown as OctokitClient,
       owner: 'owner',
       repo: 'repo',
       branchName: '20260519_#1_test',
@@ -82,14 +96,14 @@ describe('createBranchIfNeeded', () => {
     });
     await expect(
       createBranchIfNeeded({
-        octokit: octokit as any,
+        octokit: octokit as unknown as OctokitClient,
         owner: 'owner',
         repo: 'repo',
         branchName: '20260519_#1_test',
         baseBranch: '',
         createBranch: true,
       })
-    ).resolves.not.toThrow();
+    ).resolves.toBeUndefined();
   });
 
   it('422 외 에러는 그대로 throw한다', async () => {
@@ -101,7 +115,7 @@ describe('createBranchIfNeeded', () => {
     });
     await expect(
       createBranchIfNeeded({
-        octokit: octokit as any,
+        octokit: octokit as unknown as OctokitClient,
         owner: 'owner',
         repo: 'repo',
         branchName: '20260519_#1_test',
@@ -109,5 +123,23 @@ describe('createBranchIfNeeded', () => {
         createBranch: true,
       })
     ).rejects.toThrow('서버 오류');
+  });
+
+  it('getRef 실패 시 에러를 그대로 throw한다', async () => {
+    const octokit = makeOctokit({
+      git: {
+        getRef: jest.fn().mockRejectedValue(Object.assign(new Error('브랜치 없음'), { status: 404 })),
+      },
+    });
+    await expect(
+      createBranchIfNeeded({
+        octokit: octokit as unknown as OctokitClient,
+        owner: 'owner',
+        repo: 'repo',
+        branchName: '20260519_#1_test',
+        baseBranch: 'nonexistent',
+        createBranch: true,
+      })
+    ).rejects.toThrow('브랜치 없음');
   });
 });

@@ -31,6 +31,14 @@ inputs:
     description: "커밋 템플릿: ${issueTitle} ${issueUrl} ${issueNumber} ${branchName} ${date}"
     required: false
     default: "${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}"
+  create_branch:
+    description: "이슈 댓글 작성 후 브랜치 자동 생성 여부 (true/false)"
+    required: false
+    default: "false"
+  base_branch:
+    description: "브랜치 생성 기준 브랜치명 (비워두면 저장소 기본 브랜치 사용)"
+    required: false
+    default: ""
 
 outputs:
   branchName:

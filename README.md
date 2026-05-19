@@ -30,6 +30,8 @@ jobs:
           max_branch_length: 100
           commit_template: "${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}"
           comment_marker: "<!-- Chuseok22 issue helper -->"
+          create_branch: "true"   # 브랜치 자동 생성 활성화 (기본값: false)
+          # base_branch: "develop"  # 선택: 기본값은 저장소 기본 브랜치
 ```
 
 ## 🔧 권한 오류 해결
@@ -69,6 +71,7 @@ Personal Access Token을 사용하세요:
 - 🔄 **댓글 업데이트**: 이슈 제목 변경 시 자동으로 댓글 업데이트
 - 🔒 **Private Repository 지원**: 사용자 토큰으로 Private Repository에서도 사용 가능
 - 🎯 **한글/영문 지원**: 한글과 영문 이슈 제목 모두 지원
+- 🌿 **브랜치 자동 생성**: `create_branch: "true"` 설정 시 이슈 댓글 작성 후 GitHub에 브랜치를 자동으로 생성
 
 ## 입력 옵션
 
@@ -79,6 +82,8 @@ Personal Access Token을 사용하세요:
 | `branch_prefix` | 브랜치 접두사 (예: feat/) | `""` | ❌ |
 | `max_branch_length` | 브랜치 기본 부분 최대 길이 (prefix 제외) | `"120"` | ❌ |
 | `commit_template` | 커밋 메시지 템플릿 | `"${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}"` | ❌ |
+| `create_branch` | 이슈 댓글 작성 후 브랜치 자동 생성 여부 (true/false) | `"false"` | ❌ |
+| `base_branch` | 브랜치 생성 기준 브랜치명 (비워두면 저장소 기본 브랜치 사용) | `""` | ❌ |
 
 ## 출력값
 

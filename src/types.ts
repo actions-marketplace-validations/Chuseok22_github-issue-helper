@@ -23,3 +23,13 @@ export type NormalizeInputs = {
   maxBranchLength: number;
   commitTemplate: string;
 };
+
+export type RunInputs = {
+  token: string;
+  commentMarker: string;
+  branchPrefix: string;
+  maxBranchLength: number;
+  commitTemplate: string;
+  createBranch: boolean;
+  baseBranch: string;
+};

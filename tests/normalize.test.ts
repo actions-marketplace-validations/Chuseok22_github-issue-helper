@@ -50,6 +50,11 @@ describe('createBranchName', () => {
     const result = createBranchName('a'.repeat(200), '1', '20260519', '', 20);
     expect(result.length).toBeLessThanOrEqual(20);
   });
+
+  it('maxBranchLength가 0이면 자르지 않는다', () => {
+    const result = createBranchName('a'.repeat(200), '1', '20260519', '', 0);
+    expect(result.length).toBeGreaterThan(20);
+  });
 });
 
 describe('renderCommitMessage', () => {
@@ -66,6 +71,20 @@ describe('renderCommitMessage', () => {
     );
     expect(result).toBe('issue_comment : feat : {설명} https://github.com/owner/repo/issues/1');
   });
+
+  it('${branchName}, ${issueNumber}, ${date} 변수를 치환한다', () => {
+    const result = renderCommitMessage(
+      '${branchName} ${issueNumber} ${date}',
+      {
+        issueTitle: 'title',
+        issueUrl: 'https://url',
+        issueNumber: '42',
+        branchName: 'my_branch',
+        dateYYYYMMDD: '20260519',
+      }
+    );
+    expect(result).toBe('my_branch 42 20260519');
+  });
 });
 
 describe('extractIssueNumber', () => {
@@ -76,6 +95,10 @@ describe('extractIssueNumber', () => {
   it('후행 슬래시를 무시한다', () => {
     expect(extractIssueNumber('https://github.com/owner/repo/issues/5/')).toBe('5');
   });
+
+  it('빈 문자열이면 빈 문자열을 반환한다', () => {
+    expect(extractIssueNumber('')).toBe('');
+  });
 });
 
 describe('formatDateYYYYMMDD', () => {
@@ -83,5 +106,10 @@ describe('formatDateYYYYMMDD', () => {
     const d = new Date('2026-05-19T00:00:00Z');
     const result = formatDateYYYYMMDD(d);
     expect(result).toMatch(/^\d{8}$/);
+  });
+
+  it('로컬 날짜를 YYYYMMDD 형식으로 반환한다', () => {
+    const d = new Date(2026, 4, 19); // 로컬 기준 2026-05-19 (월은 0-indexed)
+    expect(formatDateYYYYMMDD(d)).toBe('20260519');
   });
 });

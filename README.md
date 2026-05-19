@@ -30,7 +30,7 @@ jobs:
           max_branch_length: 100
           commit_template: "${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}"
           comment_marker: "<!-- Chuseok22 issue helper -->"
-          create_branch: "true"   # 브랜치 자동 생성 활성화 (기본값: false)
+          create_branch: "true"   # 브랜치 자동 생성 (기본값: true)
           # base_branch: "develop"  # 선택: 기본값은 저장소 기본 브랜치
 ```
 
@@ -82,7 +82,7 @@ Personal Access Token을 사용하세요:
 | `branch_prefix` | 브랜치 접두사 (예: feat/) | `""` | ❌ |
 | `max_branch_length` | 브랜치 기본 부분 최대 길이 (prefix 제외) | `"120"` | ❌ |
 | `commit_template` | 커밋 메시지 템플릿 | `"${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}"` | ❌ |
-| `create_branch` | 이슈 댓글 작성 후 브랜치 자동 생성 여부 (true/false) | `"false"` | ❌ |
+| `create_branch` | 이슈 댓글 작성 후 브랜치 자동 생성 여부 (true/false) | `"true"` | ❌ |
 | `base_branch` | 브랜치 생성 기준 브랜치명 (비워두면 저장소 기본 브랜치 사용) | `""` | ❌ |
 
 ## 출력값

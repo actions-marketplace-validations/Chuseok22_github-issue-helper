@@ -2,6 +2,7 @@ import * as core from "@actions/core";
 import * as github from "@actions/github";
 import { IssuesEventPayload, NormalizeInputs } from "./types";
 import { extractIssueNumber, extractIssueTitle, formatDateYYYYMMDD, normalizeAll } from "./normalize";
+import { createBranchIfNeeded } from "./branch";
 
 function isIssuesEventPayload(x: unknown): x is IssuesEventPayload {
   if (typeof x !== "object" || x === null) return false;
@@ -54,6 +55,10 @@ async function run(): Promise<void> {
     const commitTemplate: string =
         core.getInput("commit_template", { required: false }) ||
         "${issueTitle} : feat : {변경 사항에 대한 설명} ${issueUrl}";
+
+    const createBranchInput: string = core.getInput("create_branch", { required: false }).trim().toLowerCase();
+    const baseBranch: string = core.getInput("base_branch", { required: false }).trim();
+    const createBranch: boolean = createBranchInput === "true";
 
     const maxBranchLength: number = Number(maxBranchLengthRaw);
     if (Number.isNaN(maxBranchLength) || maxBranchLength < 0) {
@@ -111,6 +116,15 @@ ${commitMessage}
 
     core.setOutput("branchName", branchName);
     core.setOutput("commitMessage", commitMessage);
+
+    await createBranchIfNeeded({
+      octokit,
+      owner,
+      repo,
+      branchName,
+      baseBranch,
+      createBranch,
+    });
   } catch (e) {
     const msg: string = e instanceof Error ? e.message : String(e);
     core.setFailed(`실행 실패: ${msg}`);

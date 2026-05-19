@@ -23,3 +23,4 @@ export type NormalizeInputs = {
   maxBranchLength: number;
   commitTemplate: string;
 };
+

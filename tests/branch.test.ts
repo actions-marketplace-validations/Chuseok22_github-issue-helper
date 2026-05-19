@@ -26,6 +26,8 @@ describe('createBranchIfNeeded', () => {
       baseBranch: '',
       createBranch: false,
     });
+    expect(octokit.rest.repos.get).not.toHaveBeenCalled();
+    expect(octokit.rest.git.getRef).not.toHaveBeenCalled();
     expect(octokit.rest.git.createRef).not.toHaveBeenCalled();
   });
 

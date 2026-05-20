@@ -15,7 +15,7 @@ on:
 
 permissions:
   issues: write
-  contents: read
+  contents: write  # 브랜치 자동 생성에 필요
 
 jobs:
   generate-comment:
@@ -42,7 +42,7 @@ jobs:
 ```yaml
 permissions:
   issues: write
-  contents: read
+  contents: write  # 브랜치 생성을 위해 반드시 write 필요
 ```
 
 ### 2. Repository Settings에서 Actions 권한 확인
